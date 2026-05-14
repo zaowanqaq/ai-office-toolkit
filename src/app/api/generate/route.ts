@@ -1,5 +1,3 @@
-import { openai } from "@ai-sdk/openai";
-import { generateText } from "ai";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -34,6 +32,72 @@ function extractJson(text: string) {
   return JSON.parse(raw.slice(start, end + 1)) as Partial<GenerateResponse>;
 }
 
+function getModelConfig() {
+  const provider = process.env.AI_PROVIDER?.toLowerCase();
+  const useNvidia =
+    provider === "nvidia" ||
+    (!process.env.OPENAI_API_KEY && Boolean(process.env.NVIDIA_API_KEY));
+
+  if (useNvidia && process.env.NVIDIA_API_KEY) {
+    return {
+      apiKey: process.env.NVIDIA_API_KEY,
+      baseUrl: process.env.NVIDIA_BASE_URL || "https://integrate.api.nvidia.com/v1",
+      model: process.env.NVIDIA_MODEL || "meta/llama-3.1-70b-instruct"
+    };
+  }
+
+  if (process.env.OPENAI_API_KEY) {
+    return {
+      apiKey: process.env.OPENAI_API_KEY,
+      baseUrl: process.env.OPENAI_BASE_URL || "https://api.openai.com/v1",
+      model: process.env.OPENAI_MODEL || "gpt-4o-mini"
+    };
+  }
+
+  return null;
+}
+
+async function generateWithChatCompletion(prompt: string) {
+  const config = getModelConfig();
+
+  if (!config) {
+    return null;
+  }
+
+  const response = await fetch(`${config.baseUrl}/chat/completions`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${config.apiKey}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      model: config.model,
+      temperature: 0.4,
+      messages: [
+        {
+          role: "user",
+          content: prompt
+        }
+      ]
+    })
+  });
+
+  if (!response.ok) {
+    throw new Error(`Model request failed: ${response.status} ${await response.text()}`);
+  }
+
+  const json = (await response.json()) as {
+    choices?: Array<{ message?: { content?: string } }>;
+  };
+  const text = json.choices?.[0]?.message?.content;
+
+  if (!text) {
+    throw new Error("Model response did not include text content");
+  }
+
+  return text;
+}
+
 export async function POST(request: Request) {
   try {
     const body = await request.json();
@@ -44,15 +108,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "未知工具" }, { status: 404 });
     }
 
-    if (!process.env.OPENAI_API_KEY) {
+    const text = await generateWithChatCompletion(buildPrompt(data));
+
+    if (!text) {
       return NextResponse.json(buildFallbackResult(data));
     }
-
-    const { text } = await generateText({
-      model: openai("gpt-4o-mini"),
-      temperature: 0.4,
-      prompt: buildPrompt(data)
-    });
 
     const parsed = extractJson(text);
     const fallback = buildFallbackResult(data);
