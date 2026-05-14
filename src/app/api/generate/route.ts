@@ -73,6 +73,7 @@ async function generateWithChatCompletion(prompt: string) {
     body: JSON.stringify({
       model: config.model,
       temperature: 0.4,
+      max_tokens: Number(process.env.AI_MAX_TOKENS || 1800),
       messages: [
         {
           role: "user",
