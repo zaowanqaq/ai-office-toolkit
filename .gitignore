@@ -13,3 +13,5 @@ next-dev*.log
 next-start*.log
 ui-audit*/
 *.tsbuildinfo
+
+.vercel
