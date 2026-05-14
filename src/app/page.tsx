@@ -4,6 +4,7 @@ import {
   ClipboardList,
   FileText,
   LayoutTemplate,
+  MousePointerClick,
   Table2,
   Waypoints
 } from "lucide-react";
@@ -55,12 +56,12 @@ export default function Home() {
 
       <section className="hero">
         <div className="hero-copy">
-          <p className="eyebrow">Validated pain points, usable tools</p>
+          <p className="eyebrow">Text in. Work-ready structure out.</p>
           <h1>
-            把爆过的办公痛点，做成能直接用的<span className="nowrap">小工具</span>
+            把一段办公文字，变成能直接交付的<span className="nowrap">图和结构</span>
           </h1>
           <p className="hero-text">
-            适合老师、事业编、白领：汇报图、Word排版、材料结构、表格清洗、原型拆解。
+            面向老师、事业编、白领的 AI 办公画布：粘贴材料，生成汇报图、正式材料结构、表格清洗步骤和原型页面骨架。
           </p>
           <div className="hero-actions">
             <Link href="/tools/report-diagram" className="primary-link">
@@ -70,21 +71,46 @@ export default function Home() {
             <a href="#tools" className="secondary-link">查看全部工具</a>
           </div>
         </div>
-        <div className="hero-panel" aria-label="爆款案例">
-          <div className="panel-title">爆款痛点案例</div>
-          {hitCases.map((item) => (
-            <Link href={item.href} key={item.label} className="case-card">
-              <span>{item.label}</span>
-              <strong>{item.title}</strong>
-              <small>{item.tool} <ArrowRight size={14} /></small>
-            </Link>
-          ))}
+        <div className="hero-board" aria-label="办公文字转结构预览">
+          <div className="board-toolbar">
+            <span className="board-dot red-dot" />
+            <span className="board-dot yellow-dot" />
+            <span className="board-dot green-dot" />
+            <strong>工作总结 → 汇报图</strong>
+          </div>
+          <div className="board-stage">
+            <div className="text-tile">
+              <span>输入材料</span>
+              <p>本月完成培训组织、数据整理、活动复盘三项工作，需要做成汇报图。</p>
+            </div>
+            <div className="spark-path">
+              <MousePointerClick size={18} />
+              一键整理
+            </div>
+            <div className="diagram-preview">
+              <div className="diagram-node main-node">工作总结</div>
+              <div className="diagram-row">
+                <div className="diagram-node blue-node">培训组织</div>
+                <div className="diagram-node green-node">数据整理</div>
+                <div className="diagram-node orange-node">活动复盘</div>
+              </div>
+              <div className="diagram-line" />
+            </div>
+          </div>
+          <div className="hit-strip">
+            {hitCases.map((item) => (
+              <Link href={item.href} key={item.label} className="mini-case">
+                <span>{item.label}</span>
+                <strong>{item.tool}</strong>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
       <section className="section-title" id="tools">
         <p className="eyebrow">Tools</p>
-        <h2>5 个首版工具</h2>
+        <h2>选择一个办公场景</h2>
       </section>
 
       <section className="tool-grid" aria-label="工具列表">

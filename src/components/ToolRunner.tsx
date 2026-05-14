@@ -143,7 +143,7 @@ export function ToolRunner({ tool }: ToolRunnerProps) {
           <Icon size={24} />
         </div>
         <div>
-          <p className="eyebrow">{tool.audience} · 可直接复制结果</p>
+          <p className="eyebrow">{tool.audience} · 从原始文字到可交付结构</p>
           <h1>{tool.title}</h1>
           <p>{tool.outcome}</p>
         </div>
@@ -152,7 +152,7 @@ export function ToolRunner({ tool }: ToolRunnerProps) {
 
       <section className="runner-layout">
         <div className="input-panel">
-          <div className="section-heading">Input</div>
+          <div className="section-heading">Paste Text</div>
           <label className="field-label" htmlFor="scenario">
             场景
           </label>
@@ -190,7 +190,7 @@ export function ToolRunner({ tool }: ToolRunnerProps) {
         <div className="result-panel">
           <div className="result-top">
             <div>
-              <div className="section-heading">Output</div>
+              <div className="section-heading">Generated Canvas</div>
               <h2>{result?.title || "生成后会显示可复制结果"}</h2>
               <p>{result?.summary || "先选场景，再粘贴具体内容。结果会尽量按可复制、可落地的格式输出。"}</p>
             </div>
