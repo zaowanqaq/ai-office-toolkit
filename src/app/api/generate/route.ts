@@ -64,12 +64,19 @@ async function generateWithChatCompletion(prompt: string) {
     return null;
   }
 
+  const controller = new AbortController();
+  const timeout = setTimeout(
+    () => controller.abort(),
+    Number(process.env.AI_TIMEOUT_MS || 50000)
+  );
+
   const response = await fetch(`${config.baseUrl}/chat/completions`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${config.apiKey}`,
       "Content-Type": "application/json"
     },
+    signal: controller.signal,
     body: JSON.stringify({
       model: config.model,
       temperature: 0.4,
@@ -81,16 +88,23 @@ async function generateWithChatCompletion(prompt: string) {
         }
       ]
     })
-  });
+  }).finally(() => clearTimeout(timeout));
 
   if (!response.ok) {
     throw new Error(`Model request failed: ${response.status} ${await response.text()}`);
   }
 
   const json = (await response.json()) as {
-    choices?: Array<{ message?: { content?: string } }>;
+    choices?: Array<{
+      text?: string;
+      message?: { content?: string | Array<{ text?: string; type?: string }> };
+    }>;
   };
-  const text = json.choices?.[0]?.message?.content;
+  const content = json.choices?.[0]?.message?.content;
+  const text =
+    typeof content === "string"
+      ? content
+      : content?.map((item) => item.text || "").join("") || json.choices?.[0]?.text;
 
   if (!text) {
     throw new Error("Model response did not include text content");
@@ -109,14 +123,21 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "未知工具" }, { status: 404 });
     }
 
-    const text = await generateWithChatCompletion(buildPrompt(data));
+    const fallback = buildFallbackResult(data);
+    let text: string | null = null;
+
+    try {
+      text = await generateWithChatCompletion(buildPrompt(data));
+    } catch (error) {
+      console.error(error);
+      return NextResponse.json(fallback);
+    }
 
     if (!text) {
-      return NextResponse.json(buildFallbackResult(data));
+      return NextResponse.json(fallback);
     }
 
     const parsed = extractJson(text);
-    const fallback = buildFallbackResult(data);
 
     return NextResponse.json({
       title: parsed.title || fallback.title,
