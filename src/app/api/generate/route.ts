@@ -137,7 +137,14 @@ export async function POST(request: Request) {
       return NextResponse.json(fallback);
     }
 
-    const parsed = extractJson(text);
+    let parsed: Partial<GenerateResponse>;
+
+    try {
+      parsed = extractJson(text);
+    } catch (error) {
+      console.error(error);
+      return NextResponse.json(fallback);
+    }
 
     return NextResponse.json({
       title: parsed.title || fallback.title,
